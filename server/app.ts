@@ -5,36 +5,20 @@ import Fastify from "fastify";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import staticFiles from "@fastify/static";
 import { z } from "zod";
-import { brandingSchema, catalogSchema, demoCatalog, maxPhotoBytes, maxPhotos, nameSchema, selectionSchema, slugSchema, statuses } from "../shared/catalog.ts";
+import { brandingSchema, catalogSchema, demoCatalog, nameSchema, slugSchema, statuses } from "../shared/catalog.ts";
 import { availableSelection, calculate } from "../shared/pricing.ts";
 import type { Config } from "./config.ts";
 import { publicStudio, studioColumns } from "./database.ts";
 import type { Database, StudioRow } from "./database.ts";
 import { digest, encrypt, hashPassword, keyedDigest, RequestError, verifyPassword } from "./security.ts";
-import { fileKey, photoSchema, sanitizePhoto } from "./storage.ts";
+import { fileKey, sanitizePhoto } from "./storage.ts";
+import { orderSchema, photoSchema, revision, text, uploadLimit, uuid } from "./application-input.ts";
 import type { Storage } from "./storage.ts";
 import { emailSchema, passwordSchema } from "./accounts.ts";
 
 type Account = { id: string; studio_id: string | null; email: string; role: "owner" | "admin"; password?: string };
 type Job = { id: string; studio_id: string };
 
-const revision = z.number().int().positive();
-const uuid = z.uuid();
-const uploadLimit = maxPhotos * Math.ceil(maxPhotoBytes / 3) * 4 + 128_000;
-const text = (max: number) => z.string().trim().max(max);
-const phone = z.string().trim().regex(/^\+?[\d\s()-]{7,24}$/).transform((value) => value.replace(/[^\d+]/g, "")).pipe(z.string().regex(/^\+?\d{10,15}$/));
-const orderSchema = z.strictObject({
-  requestKey: uuid,
-  revision,
-  expectedTotal: z.number().int().min(0).max(25_000_000),
-  selection: selectionSchema,
-  customer: z.strictObject({
-    make: text(50).min(1), model: text(80).min(1), name: nameSchema, phone,
-    date: z.iso.date(), comment: text(1000),
-  }),
-  consent: z.literal(true),
-  photos: z.array(photoSchema).max(maxPhotos),
-});
 const appPath = z.object({ id: uuid });
 const bookingSchema = z.strictObject({
   status: z.enum(statuses),

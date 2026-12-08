@@ -116,7 +116,7 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
         {studio?.hasLogo ? <img src={`/api/studio/${slug}/logo?v=${studio.revision}`} alt="" width="42" height="42"/> : <Mark/>}
         <span className="brand-name">{brand.name}</span>
       </a>
-      {!publicDemo && <a className="owner-link" href="/owner"><Icon name="user"/><span>Кабинет</span></a>}
+      {!publicDemo && !studio?.previewOnly && <a className="owner-link" href="/owner"><Icon name="user"/><span>Кабинет</span></a>}
     </div></header>
     <main id="main">
       <section id="calculator" className="calculator" tabIndex={-1}><div className="wrap">
@@ -196,7 +196,7 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
             <div className="quote-action">
               <div className="quote-amount"><span>Предварительно</span><strong aria-live="polite">{rub(quote.total)}</strong></div>
               {!publicDemo && <button type="button" className="primary" disabled={!canBook} onClick={() => setBooking(true)}>Оставить заявку</button>}
-              <p>{publicDemo ? "Демо без отправки заявок." : studio && !studio.bookingEnabled ? "Приём заявок пока закрыт." : "Запись подтвердит мастер."}</p>
+              <p>{publicDemo ? "Демо без отправки заявок." : studio?.previewOnly ? "Тестовая отправка без записи в студию." : studio && !studio.bookingEnabled ? "Приём заявок пока закрыт." : "Запись подтвердит мастер."}</p>
             </div>
             {recommendations.length > 0 && <div className="suggestions">
               <h3>К выбранным услугам</h3>{recommendations.map((item) => <button className="recommend" key={item.id} type="button"

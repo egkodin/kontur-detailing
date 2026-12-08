@@ -2,14 +2,12 @@ import { S3Client, HeadBucketCommand, PutObjectCommand, GetObjectCommand, Delete
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import sharp from "sharp";
-import { z } from "zod";
 import { maxPhotoBytes } from "../shared/catalog.ts";
 import type { Config } from "./config.ts";
 import type { Database } from "./database.ts";
 import { RequestError } from "./security.ts";
 
 const photoLimit = maxPhotoBytes;
-export const photoSchema = z.string().max(Math.ceil(photoLimit / 3) * 4).regex(/^[A-Za-z0-9+/]+={0,2}$/);
 
 export async function sanitizePhoto(encoded: string) {
   const input = Buffer.from(encoded, "base64");

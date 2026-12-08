@@ -1,7 +1,7 @@
 import { maxPhotoBytes } from "../shared/catalog.ts";
 import type { Studio } from "../shared/catalog.ts";
 
-export type PublicStudio = Studio & { bookingEnabled: boolean };
+export type PublicStudio = Studio & { bookingEnabled: boolean; previewOnly?: boolean };
 export type FieldError = { path: string; message: string };
 
 export class ApiError extends Error {

@@ -108,7 +108,7 @@ export function Booking({ studio, selection, quote, onStudio, onClose }: {
     </div>
     {sent ? <div className="success" role="status">
       <Icon name="check"/><p>Номер заявки <b>{sent.id.slice(0, 8).toUpperCase()}</b>.</p>
-      <p>Предварительно {rub(sent.quote.total)}. Мастер свяжется с вами для подтверждения записи.</p>
+      <p>Предварительно {rub(sent.quote.total)}. {studio.previewOnly ? "Тест завершён. Контакты и фото не сохранены." : "Мастер свяжется с вами для подтверждения записи."}</p>
       <button className="primary" type="button" onClick={onClose}>Вернуться к расчёту</button>
     </div> : <form onSubmit={send} className="form-flow">
       <div className="booking-total"><span>Предварительная стоимость</span><strong aria-live="polite">{rub(quote.total)}</strong></div>
@@ -136,8 +136,8 @@ export function Booking({ studio, selection, quote, onStudio, onClose }: {
         <label className="check-label wide"><input type="checkbox" name="consent" required
           key={studio.branding.consent + studio.branding.policy + studio.branding.operator}/><span>{studio.branding.consent}</span></label>
       </fieldset>
-      <details className="legal"><summary>Условия обработки данных</summary><p>{studio.branding.policy}</p><p>{studio.branding.operator} · срок хранения {studio.branding.retentionDays} дн.</p></details>
-      <p className="muted">Мастер уточнит стоимость и подтвердит запись по телефону.</p>
+      <details className="legal"><summary>Условия обработки данных</summary><p>{studio.branding.policy}</p>{!studio.previewOnly && <p>{studio.branding.operator} · срок хранения {studio.branding.retentionDays} дн.</p>}</details>
+      {!studio.previewOnly && <p className="muted">Мастер уточнит стоимость и подтвердит запись по телефону.</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <button type="submit" className="primary" disabled={busy || reading || !quote.lines.length || !studio.bookingEnabled}>{busy ? "Отправляем заявку…" : "Отправить заявку"}</button>
     </form>}
