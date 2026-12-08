@@ -67,4 +67,8 @@ CREATE TABLE IF NOT EXISTS object_gc (
   key text PRIMARY KEY,
   next_at timestamptz NOT NULL
 );
+CREATE TABLE IF NOT EXISTS application_photos (
+  key text PRIMARY KEY,
+  jpeg bytea NOT NULL
+);
 ALTER TABLE telegram_jobs ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT $$booking$$ CHECK (kind IN ($$booking$$, $$test$$));

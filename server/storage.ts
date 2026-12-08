@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { maxPhotoBytes } from "../shared/catalog.ts";
 import type { Config } from "./config.ts";
+import type { Database } from "./database.ts";
 import { RequestError } from "./security.ts";
 
 const photoLimit = maxPhotoBytes;
@@ -67,7 +68,17 @@ function localStorage(directory: string): Storage {
   };
 }
 
-export function storage(config: Config): Storage {
+export function storage(config: Config, db: Database): Storage {
+  if (config.PHOTO_STORAGE === "postgres") return {
+    ready: () => db.pool.query("SELECT 1 FROM application_photos LIMIT 1"),
+    put: (key, jpeg) => db.pool.query("INSERT INTO application_photos VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET jpeg = EXCLUDED.jpeg", [key, jpeg]),
+    async get(key) {
+      const { rows } = await db.pool.query<{ jpeg: Buffer }>("SELECT jpeg FROM application_photos WHERE key = $1", [key]);
+      return rows[0]?.jpeg;
+    },
+    remove: (key) => db.pool.query("DELETE FROM application_photos WHERE key = $1", [key]),
+    close() {},
+  };
   if (config.PHOTO_DIRECTORY) return localStorage(config.PHOTO_DIRECTORY);
   const client = new S3Client({
     endpoint: config.S3_ENDPOINT, region: config.S3_REGION, forcePathStyle: true, maxAttempts: 2,

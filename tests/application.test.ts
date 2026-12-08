@@ -1,9 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import sharp from "sharp";
 import { demoBranding, initialSelection } from "../shared/catalog.ts";
 import { calculate } from "../shared/pricing.ts";
@@ -18,17 +15,16 @@ import { deliverTelegram } from "../server/worker.ts";
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
 test("five photos, quote revisions, owner access, studio isolation and Telegram queue", { skip: !databaseUrl }, async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "detailing-test-"));
-  const origin = "http://127.0.0.1:8080";
+  const origin = "https://demo.integration.example";
   const config = readConfig({
-    NODE_ENV: "test", DATABASE_URL: databaseUrl, APP_ORIGIN: origin, APP_KEY: randomBytes(32).toString("hex"),
-    ENABLE_DEMO: "1", PHOTO_DIRECTORY: directory, BOOTSTRAP_ADMIN_EMAIL: "admin@integration.example",
+    NODE_ENV: "production", LAYERO_DATABASE_URL: databaseUrl, APP_ORIGIN: origin, APP_KEY: randomBytes(32).toString("hex"),
+    ENABLE_DEMO: "1", PHOTO_STORAGE: "postgres", BOOTSTRAP_ADMIN_EMAIL: "admin@integration.example",
     BOOTSTRAP_ADMIN_PASSWORD: randomBytes(18).toString("hex"),
     DEMO_OWNER_EMAIL: "owner@integration.example", DEMO_OWNER_PASSWORD: randomBytes(18).toString("hex"),
   });
   const db = database(config.DATABASE_URL);
-  const files = storage(config);
-  t.after(async () => { files.close(); await db.pool.end(); await rm(directory, { recursive: true, force: true }); });
+  const files = storage(config, db);
+  t.after(async () => { files.close(); await db.pool.end(); });
   await migrate(db);
   await bootstrap(db, config);
   const app = await createApp(config, db, files);
@@ -36,6 +32,7 @@ test("five photos, quote revisions, owner access, studio isolation and Telegram 
   async function login(email: string, password: string) {
     const response = await app.inject({ method: "POST", url: "/api/auth/login", headers: { origin }, payload: { email, password } });
     assert.equal(response.statusCode, 200, response.payload);
+    assert.match(String(response.headers["set-cookie"]), /__Host-detailing=.*; Secure/);
     return response.cookies[0].name + "=" + response.cookies[0].value;
   }
   const cookie = await login(config.DEMO_OWNER_EMAIL!, config.DEMO_OWNER_PASSWORD!);

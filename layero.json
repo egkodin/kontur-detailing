@@ -1,0 +1,23 @@
+{
+  "layout": "fullstack",
+  "apiPrefix": "/api",
+  "frontend": {
+    "root": "",
+    "framework": "vite",
+    "build": "npm run build",
+    "output": "dist",
+    "node": "24"
+  },
+  "backend": {
+    "root": "",
+    "framework": "node_web",
+    "start": "npm start",
+    "node": "24",
+    "env": {
+      "HOST": "0.0.0.0",
+      "NODE_ENV": "production",
+      "ENABLE_DEMO": "1",
+      "PHOTO_STORAGE": "postgres"
+    }
+  }
+}

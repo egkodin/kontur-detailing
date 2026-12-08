@@ -8,10 +8,10 @@ import { startWorker } from "./worker.ts";
 
 const config = readConfig();
 const db = database(config.DATABASE_URL);
-const files = storage(config);
+const files = storage(config, db);
 
 try {
-  if (!config.PHOTO_DIRECTORY && process.argv.includes("--init-bucket")) {
+  if (!config.PHOTO_STORAGE && !config.PHOTO_DIRECTORY && process.argv.includes("--init-bucket")) {
     if (config.NODE_ENV === "production") throw new Error("Создайте приватный bucket средствами хранилища");
     try {
       await files.ready();

@@ -1,5 +1,5 @@
-const cacheName = "detailing-public-v3";
-const siteFiles = ["/offline", "/offline.css", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
+const cacheName = "detailing-public-v4";
+const siteFiles = ["/offline.html", "/offline.css", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 const studioPath = /^(?:\/|\/studio\/[a-z\d-]+\/?)$/;
 
 async function savePage(cache, request, response) {
@@ -56,7 +56,7 @@ self.addEventListener("fetch", (event) => {
       return response;
     } catch (error) {
       if (cached) return cached;
-      if (publicPage) return (await cache.match("/offline")) || Response.error();
+      if (publicPage) return (await cache.match("/offline.html")) || Response.error();
       throw error;
     }
   })());
