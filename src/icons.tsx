@@ -1,10 +1,12 @@
 import type { SVGProps } from "react";
 
 const paths = {
+  reset: "M3.5 10a8.6 8.6 0 1 1 1.4 7M3.5 4v6h6",
+  more: "M5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm7 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm7 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z",
   pin: "M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0ZM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
   user: "M4 20v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
   seat: "M5 19h14M11 19v-4h5a3 3 0 0 0 3-3v-1H9L7 5a2 2 0 0 0-4 1l2 7a3 3 0 0 0 3 2h3",
-  polish: "m5 17 10-10 3 3-10 10H5v-3ZM12 5l2-2 2 2M18 14l2-2 1 1M20 4v4m-2-2h4",
+  polish: "M10 3c1.4 6.7 2.3 7.6 9 9-6.7 1.4-7.6 2.3-9 9-1.4-6.7-2.3-7.6-9-9 6.7-1.4 7.6-2.3 9-9ZM19 2v6m-3-3h6m-2 12v4m-2-2h4",
   shield: "m12 22 3-2a11 11 0 0 0 5-9V6l-8-4-8 4v5a11 11 0 0 0 5 9l3 2Zm-4-10 3 3 5-6",
   extra: "M12 5v14M5 12h14",
   arrow: "M4 12h15m-6-6 6 6-6 6",
@@ -26,5 +28,7 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: keyof
 }
 
 export function Mark() {
-  return <svg className="brand-mark" width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect x=".5" y=".5" width="37" height="37" rx="8" stroke="currentColor" strokeOpacity=".44"/><path d="M11 26 18 12h4l-7 14h-4Zm9 0 6-12m-3 6h5" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round"/></svg>;
+  return <svg className="brand-mark" width="38" height="38" viewBox="0 0 38 38" fill="currentColor" aria-hidden="true">
+    <path d="M0 32 13 6h6L6 32zm10 0L23 6h6L16 32zm10 0 7-14h11l-2.5 5h-5L26 32z"/>
+  </svg>;
 }

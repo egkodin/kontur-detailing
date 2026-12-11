@@ -7,11 +7,21 @@ import type { PublicStudio } from "./api.ts";
 import { Booking, Breakdown } from "./booking.tsx";
 import { BodyMap, InteriorMap } from "./car.tsx";
 import { Icon, Mark } from "./icons.tsx";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { GlassCounter } from "@/components/liquid-glass/glass-counter";
+import { GlassLens } from "@/components/liquid-glass/glass-lens";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
+import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 
 const tabs = [
   ["interior", "Химчистка", "seat"], ["polish", "Полировка", "polish"],
-  ["ceramic", "Керамика", "shield"], ["extras", "Доп. услуги", "extra"],
+  ["ceramic", "Керамика", "shield"], ["extras", "Ещё", "more"],
 ] as const;
+const carOptions = classes.map((value) => ({
+  value, label: <span className="car-option"><Icon name={value}/>{classLabels[value]}</span>,
+}));
+const headings = { interior: "Химчистка", polish: "Полировка", ceramic: "Керамика", extras: "Доп. услуги" };
 type Tab = typeof tabs[number][0];
 const levelLabels = {
   interior: { light: "Лёгкое", medium: "Среднее", heavy: "Сильное" },
@@ -86,6 +96,7 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
     if (lightSurface) root.style.setProperty("--glass-base", brand.surface);
     else root.style.removeProperty("--glass-base");
     root.style.colorScheme = lightSurface ? "light" : "dark";
+    root.classList.toggle("dark", !lightSurface);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", brand.background);
     document.title = `Калькулятор детейлинга | ${brand.name}`;
   }, [brand]);
@@ -119,33 +130,43 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
         {studio?.hasLogo ? <img src={`/api/studio/${slug}/logo?v=${studio.revision}`} alt="" width="42" height="42"/> : <Mark/>}
         <span className="brand-name">{brand.name}</span>
       </a>
-      {!publicDemo && !studio?.previewOnly && <a className="owner-link" href="/owner"><Icon name="user"/><span>Кабинет</span></a>}
+      <div className="header-actions">
+        <GlassSelect label={<span className="sr-only">Класс автомобиля</span>} className="vehicle-select" tempo="quick"
+          value={current.carClass} options={carOptions} onValueChange={(value) => {
+            const carClass = classes.find((id) => id === value);
+            if (carClass) setSelection({ ...current, carClass });
+          }}/>
+        <GlassButton size="lg" className="w-12 !px-0" aria-label="Сбросить" title="Сбросить расчёт"
+          onClick={() => setSelection({ ...emptySelection, carClass: current.carClass })} disabled={!quote.lines.length}>
+          <Icon name="reset"/>
+        </GlassButton>
+      </div>
     </div></header>
     <main id="main">
       <section id="calculator" className="calculator" tabIndex={-1}><div className="wrap">
         <h1 className="sr-only">Калькулятор детейлинга</h1>
         {failure && <div className="notice" role="status">{failure} <button type="button" className="text-button" onClick={() => setRefresh(refresh + 1)}>Повторить загрузку</button></div>}
         {!online && <p className="notice" role="status">Вы офлайн. Для отправки заявки понадобится интернет.</p>}
-        <fieldset className="class-selector">
-          <legend>Класс автомобиля
-            {!publicDemo && !studio && !failure && <small role="status">Загружаем тарифы</small>}</legend>
-          <div className="class-grid">{classes.map((id) => <button key={id} type="button" className="class-option" aria-pressed={current.carClass === id}
-            onClick={() => setSelection({ ...current, carClass: id })}>
-            <Icon name={id}/><span>{classLabels[id]}</span>
-          </button>)}</div>
-        </fieldset>
+        {!publicDemo && !studio && !failure && <span className="sr-only" role="status">Загружаем тарифы</span>}
         <div className="workspace">
           <div className="service-panel">
-            <nav className="service-nav" aria-label="Категории услуг">{availableTabs.map(([id, label, icon]) => <button type="button" key={id}
-              aria-pressed={active === id} onClick={() => setSection(id)}><Icon name={icon}/><span>{label}</span></button>)}</nav>
+            {availableTabs.length > 1 && <SegmentedControl<Tab> className="categories" aria-label="Категории услуг" data-glass-host=""
+              value={active} onValueChange={(value) => { if (value) setSection(value); }}>
+              <GlassLens value={active}/>
+              {availableTabs.map(([id, label, icon]) => <SegmentedControlItem value={id} key={id} aria-label={headings[id]}>
+                {active === id && <span data-glass-highlight="" aria-hidden="true"/>}
+                <Icon name={icon}/><span>{label}</span>
+              </SegmentedControlItem>)}
+            </SegmentedControl>}
             {(active === "interior" || active === "polish") && (() => {
               const interior = active === "interior";
               const work = current[active];
               return <div className="service-body" key={active}>
-                <div className="section-lead"><h2>{interior ? "Салон" : "Кузов"}</h2>
-                  <button className="outline" type="button" aria-pressed={work.mode === "full"} onClick={() => setSelection({
+                <div className="section-lead"><h2>{interior ? "Зоны салона" : "Детали кузова"}</h2>
+                  <GlassButton size="lg" className="!px-4" icon={<Icon name={work.mode === "full" ? "check" : "extra"}/>} iconPosition="start"
+                    aria-pressed={work.mode === "full"} onClick={() => setSelection({
                     ...current, [active]: { ...work, mode: work.mode === "full" ? "none" : "full", zones: [] },
-                  })}>{interior ? "Весь салон" : "Весь кузов"}</button>
+                  })}>{interior ? "Весь салон" : "Весь кузов"}</GlassButton>
                 </div>
                 <div className="map-frame">
                   {interior ? <InteriorMap selected={current.interior.mode === "full" ? [...interiorZones] : current.interior.zones} onSelect={selectInterior}/> :
@@ -157,13 +178,16 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
                     bodyZones.map((id, i) => <button key={id} type="button" aria-pressed={work.mode === "full" || current.polish.zones.includes(id)}
                       onClick={() => selectBody(id)}><span className="zone-index" aria-hidden="true">{i + 1}</span>{bodyLabels[id]}</button>)}
                 </div>
-                <fieldset className="levels"><legend>{interior ? "Степень загрязнения" : "Сложность полировки"}</legend><div className="segmented">
-                  {levels.map((id) => <button key={id} type="button" aria-pressed={work.level === id}
-                    onClick={() => setSelection({ ...current, [active]: { ...work, level: id } })}>{levelLabels[active][id]}</button>)}
-                </div></fieldset>
+                <div className="levels"><h3>{interior ? "Загрязнение" : "Сложность"}</h3>
+                  <GlassTabs aria-label={interior ? "Степень загрязнения" : "Сложность полировки"} size="lg"
+                    className="level-tabs" highlightClassName="level-highlight" value={work.level}
+                    onValueChange={(level) => setSelection({ ...current, [active]: { ...work, level } })}
+                    options={levels.map((value) => ({ value, label: levelLabels[active][value] }))}/>
+                </div>
               </div>;
             })()}
             {active === "ceramic" && <div className="service-body">
+              <h2>Керамика</h2>
               <div className="menu-list">{catalog.ceramics.filter((item) => item.enabled).map((item) => <button key={item.id} type="button"
                 aria-pressed={current.ceramic === item.id} onClick={() => setSelection({ ...current, ceramic: current.ceramic === item.id ? null : item.id })}>
                 <span><b>{item.name}</b><small>{[item.description, item.includesPolish && "Базовая полировка",
@@ -172,6 +196,7 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
               </button>)}</div>
             </div>}
             {active === "extras" && <div className="service-body">
+              <h2>Доп. услуги</h2>
               <div className="menu-list">{catalog.extras.filter((item) => item.enabled).map((item) => {
                 const included = quote.lines.some((line) => line.id === `extra:${item.id}` && line.detail === "Включено в керамику");
                 const alternative = !!item.group && catalog.extras.some((extra) => extra.id !== item.id && extra.group === item.group &&
@@ -188,15 +213,16 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
           </div>
           <aside className="quote" aria-labelledby="quote-heading">
             <div className="quote-body">
-              <div className="quote-header"><h2 id="quote-heading">Расчёт</h2><button className="text-button" type="button" onClick={() => setSelection({
-                ...emptySelection, carClass: current.carClass,
-              })} disabled={!quote.lines.length}>Сбросить</button></div>
+              <div className="quote-header"><h2 id="quote-heading">Расчёт</h2></div>
               {quote.lines.length ? <Breakdown quote={quote}/> : <p className="muted">Выберите услуги.</p>}
               {(publicDemo || (studio && !studio.bookingEnabled)) && <p className="muted quote-note">{publicDemo ? "Демо без отправки заявок." : "Приём заявок закрыт."}</p>}
             </div>
             <div className="quote-action">
-              <div className="quote-amount"><span>Предварительно</span><strong aria-live="polite">{rub(quote.total)}</strong></div>
-              {!publicDemo && <button type="button" className="primary" disabled={!canBook} onClick={() => setBooking(true)}>Оставить заявку</button>}
+              <div className="quote-amount"><span>Предварительно</span><strong aria-live="polite" aria-atomic="true">
+                <GlassCounter locales="ru-RU" follow value={quote.total}/> ₽
+              </strong></div>
+              {!publicDemo && <GlassButton size="lg" material="tinted" className="booking-action" disabled={!canBook}
+                onClick={() => setBooking(true)}>Оставить заявку</GlassButton>}
             </div>
             {recommendations.length > 0 && <div className="suggestions">
               <h3>Рекомендуем</h3>{recommendations.map((item) => <button className="recommend" key={item.id} type="button"
@@ -213,9 +239,9 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
             const estimate = calculate(catalog, next);
             const applied = JSON.stringify(next) === JSON.stringify(current);
             return <article className="bundle" key={item.id}>
-              <div><h3>{item.name}</h3><p>{item.description}{estimate.offer === item.name && ` · скидка ${item.percent}%`}</p></div>
-              <button className="outline" type="button" disabled={applied} title="Итог с комплексом" onClick={() => setSelection(next)}>
-                {applied ? "Выбран" : `Выбрать · ${rub(estimate.total)}`}
+              <div><h3>{item.name}</h3><p>{item.description}{estimate.offer === item.name && ` · скидка ${item.percent}%`}</p></div>
+              <button type="button" className="bundle-choice" disabled={applied} title="Итог с комплексом" onClick={() => setSelection(next)}>
+                {applied ? "Выбран" : `Выбрать · ${rub(estimate.total)}`}<Icon name={applied ? "check" : "arrow"}/>
               </button>
             </article>;
           })}</div>
@@ -224,6 +250,7 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
     {!publicDemo && <footer className="wrap footer">
       {!studio?.previewOnly && <span>{brand.name}{locationText && ` · ${locationText}`}</span>}
       <div>{brand.phone && <a href={`tel:${brand.phone.replace(/[^+\d]/g, "")}`}>{brand.phone}</a>}
+        {studio && !studio.previewOnly && <a className="owner-link" href="/owner"><Icon name="user"/>Кабинет</a>}
         {brand.email && <a href={`mailto:${brand.email}`}>{brand.email}</a>}
         {brand.policy && <details><summary>Обработка данных</summary><p>{brand.policy}</p></details>}</div>
     </footer>}

@@ -1,3 +1,6 @@
+@import "tailwindcss" source(".");
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   color-scheme: dark;
   --bg: #080a0f;
@@ -8,15 +11,15 @@
   --accent-ink: #101110;
   --muted: color-mix(in srgb, currentColor 68%, transparent);
   --line: color-mix(in srgb, currentColor 15%, transparent);
-  --radius: 24px;
-  --control-radius: 12px;
+  --radius: 30px;
+  --control-radius: 16px;
   --glass-base: color-mix(in srgb, var(--surface) 67%, transparent);
-  --ambient-blue: color-mix(in srgb, var(--accent) 38%, #184d9d);
+  --ambient-blue: color-mix(in srgb, var(--accent) 16%, #0059de);
   --glass: linear-gradient(155deg, color-mix(in srgb, var(--panel-ink) 4%, transparent), transparent 55%),
     var(--glass-base);
   --glass-edge: inset 0 1px color-mix(in srgb, var(--panel-ink) 6%, transparent);
-  --wrap: 1200px;
-  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --wrap: 1100px;
+  font: 100%/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   font-optical-sizing: auto;
   background: var(--bg);
   color: var(--ink);
@@ -24,10 +27,11 @@
 }
 *, *::before, *::after { box-sizing: border-box }
 body {
-  margin: 0; min-height: 100dvh;
-  background: radial-gradient(ellipse min(1000px, 112vw) 590px at 63% 650px,
-    color-mix(in srgb, var(--ambient-blue) 47%, var(--bg)),
-    color-mix(in srgb, var(--ambient-blue) 21%, var(--bg)) 54%, transparent 100%);
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse 52% 220px at 38% 372px, color-mix(in srgb, var(--ambient-blue) 70%, transparent), transparent),
+    radial-gradient(ellipse 78% 410px at 33% 420px, color-mix(in srgb, var(--ambient-blue) 34%, transparent), transparent),
+    radial-gradient(ellipse 48% 470px at 95% 410px, color-mix(in srgb, var(--ambient-blue) 24%, transparent), transparent);
 }
 h1, h2, h3, p, dl, dd, ul { margin: 0 }
 h1, h2, h3 { line-height: 1.12; letter-spacing: -.025em; font-weight: 680 }
@@ -35,10 +39,9 @@ h2 { font-size: 1.48rem }
 h3 { font-size: 1.25rem }
 p { line-height: 1.55 }
 a { color: inherit; text-underline-offset: .26em }
-button, input, textarea, select { font: inherit }
-button { cursor: pointer; color: inherit; touch-action: manipulation }
-button:disabled { opacity: .53; cursor: default }
-button:not(:disabled):active { transform: scale(.98); transition-duration: 75ms }
+:where(button) { cursor: pointer; touch-action: manipulation }
+button:not([data-glass-host]):disabled { opacity: .53; cursor: default }
+:is(.zone-grid, .menu-list, .suggestions, .cabinet) button:active:enabled { transform: scale(.97); transition-duration: 75ms }
 :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
@@ -56,34 +59,19 @@ button:not(:disabled):active { transform: scale(.98); transition-duration: 75ms 
 .header-inner { justify-content: space-between; gap: .75rem; min-height: 74px }
 .identity { gap: 12px; text-decoration: none; font-weight: 700; min-width: 0 }
 .identity img { object-fit: cover; border-radius: var(--control-radius) }
-.brand-mark { flex: 0 0 auto; color: var(--muted); width: 38px; height: 38px }
-.brand-name { font-size: 1.12rem; line-height: 1.12; overflow-wrap: anywhere }
+.brand-mark { flex: 0 0 auto; width: 36px; height: 36px }
+.brand-name { font-size: 1.55rem; line-height: 1.12; letter-spacing: -.05em; overflow-wrap: anywhere }
 .owner-link { gap: .5rem; color: var(--muted); font-size: .875rem; flex-shrink: 0 }
 .owner-link svg, .outline svg { width: 18px; height: 18px }
 .owner-link { min-height: 44px; padding-inline: 13px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; transition: background .16s, color .16s, transform .16s }
-.calculator { padding-block: clamp(18px, 3vw, 36px) 30px; scroll-margin-block: 16px }
+.top.nav { border-bottom: 0; padding-block: max(14px, env(safe-area-inset-top)) 14px }
+.header-actions, .car-option { display: flex; align-items: center; gap: 10px }
+.car-option { white-space: nowrap; letter-spacing: -.02em }
+.car-option svg { width: 24px; flex: none }
+.vehicle-select { width: 204px; gap: 0 }
+.calculator { padding-block: 8px 36px; scroll-margin-block: 16px }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 legend { padding: 0; color: inherit }
-.class-selector legend { font-weight: 675; font-size: 1.24rem; letter-spacing: -.025em; margin-bottom: 13px }
-.class-selector legend small { color: var(--muted); font-size: .72rem; font-weight: 500; margin-inline-start: .45rem }
-.class-grid { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 9px }
-.class-option {
-  display: grid; justify-items: start; align-content: center; text-align: left; min-width: 0; min-height: 80px; gap: 3px; padding: 10px 14px;
-  border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, currentColor 3%, transparent);
-  transition: background .17s, border-color .17s, transform .17s;
-}
-.class-option svg { width: 33px; height: 30px; color: var(--muted); stroke-width: 1.25 }
-.class-option span { font-size: .875rem; font-weight: 625; overflow-wrap: anywhere }
-.class-option[aria-pressed=true], .outline[aria-pressed=true], .menu-list button[aria-pressed=true] {
-  border-color: color-mix(in srgb, var(--accent) 52%, transparent); background: color-mix(in srgb, var(--accent) 13%, transparent);
-}
-.class-option[aria-pressed=true] svg { color: var(--accent) }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(292px, .44fr); gap: 16px; margin-top: 16px; align-items: start }
-.service-panel, .quote, .bundle {
-  min-width: 0; border-radius: var(--radius); border: 1px solid var(--line);
-  background: var(--glass); color: var(--panel-ink); box-shadow: var(--glass-edge);
-}
-.service-panel, .quote { box-shadow: var(--glass-edge), 0 16px 40px #0002 }
 .service-nav {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   gap: 4px; padding: 4px; margin: 10px; border: 1px solid color-mix(in srgb, currentColor 8%, transparent);
@@ -96,9 +84,6 @@ legend { padding: 0; color: inherit }
 }
 .service-nav button[aria-pressed=true] { color: var(--panel-ink); background: color-mix(in srgb, var(--panel-ink) 11%, transparent); box-shadow: var(--glass-edge) }
 .service-nav svg { width: 18px; height: 18px; flex: 0 0 auto }
-.service-body { padding: 8px clamp(14px, 2vw, 25px) clamp(17px, 2vw, 25px) }
-.section-lead { display: flex; justify-content: space-between; align-items: center; gap: 10px }
-.section-lead h2 { font-size: 1.32rem }
 .outline, .primary, .icon-btn, .text-button {
   display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
   min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--control-radius);
@@ -111,81 +96,11 @@ legend { padding: 0; color: inherit }
 .primary:focus-visible { outline-color: var(--panel-ink) }
 .text-button { border-color: transparent; color: var(--muted); padding-inline: 3px; text-underline-offset: .25em }
 .icon-btn { width: 44px; height: 44px; padding: 0 }
-.map-frame {
-  display: grid; place-items: center; min-width: 0;
-  margin-block: 12px 10px; padding: 10px 4px; border-radius: 16px; border: 1px solid #d5e5ff17;
-  background: radial-gradient(ellipse at 50% 100%, #17273a, #101722 65%, #0c111a);
-}
-.car-map {
-  --map-active: color-mix(in srgb, #e1edfc 59%, var(--accent));
-  width: min(100%, 580px); display: block; overflow: visible;
-}
-.plan-tires { fill: #0d1420; stroke: #526174 }
-.plan-skin { fill: #253142; stroke: #aab8ca; stroke-width: 1.6 }
-.plan-static { fill: #111b29; stroke: #728299; stroke-width: 1.35; pointer-events: none }
-.plan-trim { fill: none; stroke: #899bb1; stroke-width: 1.5 }
-.plan-lights { fill: none; stroke: #e3efff; stroke-width: 2.1; stroke-linecap: round; pointer-events: none }
-.plan-guide { fill: none; stroke: #91a1b6; stroke-width: 1.1; stroke-dasharray: 2 3; pointer-events: none }
-.svg-zone {
-  cursor: pointer; fill: #3a4b60; stroke: #9aacbf; stroke-width: 1.6;
-  transition: fill .16s, stroke .16s; touch-action: manipulation;
-}
-.svg-zone.on { fill: var(--map-active); stroke: #e3efff }
-.svg-zone:focus-visible { outline: none; stroke: #fff; stroke-width: 3.5; stroke-dasharray: 4 2 }
-.part-seam { fill: none; stroke: #101112; stroke-opacity: .65; stroke-width: 1.4; stroke-dasharray: none; pointer-events: none }
-.map-marker, .roof-label { pointer-events: none; user-select: none }
-.map-marker circle { fill: #111927; stroke: #a4b5c9; stroke-width: 1.25; stroke-dasharray: none }
-.map-marker text, .roof-label { fill: #f2f5fb; stroke: none; font-size: 15px; font-weight: 720 }
-.svg-zone.on .map-marker circle { stroke: #111927 }
-.svg-zone.on .roof-label { fill: #111927 }
-.zone-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px }
-.zone-grid button, .segmented button {
-  min-height: 44px; padding: 7px; border: 1px solid var(--line); background: transparent;
-  border-radius: 10px; font-size: .8rem; font-weight: 620; transition: background .17s, border-color .17s, transform .17s;
-}
-.zone-grid button { display: flex; align-items: center; gap: 7px; text-align: start }
-.zone-index {
-  width: 1.45rem; height: 1.45rem; display: grid; place-items: center; flex: none;
-  border-radius: 50%; border: 1px solid color-mix(in srgb, currentColor 44%, transparent);
-  font-variant-numeric: tabular-nums; line-height: 1;
-}
-.zone-grid button[aria-pressed=true] { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: color-mix(in srgb, var(--accent) 34%, transparent) }
-.zone-grid button[aria-pressed=true] .zone-index { background: var(--accent); color: var(--accent-ink); border-color: transparent }
-.levels { margin-top: 19px }
-.levels legend { font-weight: 650; font-size: .91rem; margin-bottom: 8px }
-.segmented { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; border: 1px solid var(--line); padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--bg) 40%, transparent) }
-.segmented button { border-color: transparent; color: var(--muted) }
-.segmented button[aria-pressed=true] { color: var(--panel-ink); background: color-mix(in srgb, var(--panel-ink) 12%, transparent) }
-.menu-list { display: grid; gap: 8px }
-.menu-list button { display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 12px; padding: 14px; min-height: 67px; background: transparent; border: 1px solid var(--line); border-radius: var(--control-radius); transition: background .17s, border-color .17s, transform .17s }
-.menu-list b, .menu-list small { display: block }
-.menu-list small { color: var(--muted); margin-top: 3px }
-.menu-list strong { white-space: nowrap; font-size: .85rem }
-.quote { position: sticky; top: 15px; max-height: calc(100dvh - 30px); display: flex; flex-direction: column }
-.quote-body { padding: 13px 20px 18px; overflow: auto }
-.quote-header, .quote-amount { display: flex; gap: 10px; align-items: center; justify-content: space-between }
-.quote-header { margin-bottom: 9px }
-.quote-header h2 { font-size: 1.32rem }
-.quote-note { margin-top: 9px; font-size: .8rem }
 .breakdown { display: grid; gap: 11px; font-size: .875rem }
 .breakdown > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline }
 .breakdown small { display: block; color: var(--muted); margin-top: 2px }
 .breakdown dd { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums }
 .discount { font-weight: 650 }
-.quote-action { display: grid; gap: 10px; padding: 17px 20px; border-top: 1px solid var(--line); flex: 0 0 auto }
-.quote-amount { align-items: baseline }
-.quote-amount span { color: var(--muted); font-size: .8rem }
-.quote-amount strong { font-size: clamp(1.55rem, 2.35vw, 2.15rem); font-variant-numeric: tabular-nums; letter-spacing: -.055em; white-space: nowrap; line-height: 1.12 }
-.suggestions { border-top: 1px solid var(--line); padding: 14px 20px; overflow: auto }
-.suggestions h3 { font-size: .83rem; color: var(--muted); margin-bottom: 8px; letter-spacing: 0 }
-.recommend { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 5px 0; text-align: left; font-size: .78rem; background: none; border: 0; transition: color .17s, transform .17s }
-.recommend svg { width: 17px; height: 17px; color: var(--muted); flex-shrink: 0 }
-.recommend small { margin-left: auto; font-size: .74rem; white-space: nowrap }
-.bundle-area { margin-bottom: 48px }
-.bundle-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-top: 14px }
-.bundle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 19px }
-.bundle h3 { font-size: 1rem }
-.bundle p { color: var(--muted); font-size: .82rem; margin-top: 5px }
 .footer { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-block: 18px 30px; font-size: .8rem; color: var(--muted) }
 .footer > span { padding-block: 12px }
 .footer > div { display: flex; gap: 15px; flex-wrap: wrap }
@@ -207,9 +122,9 @@ body:has(.sheet[open]) { overflow: hidden }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px }
 .form-flow label, .admin-row label { display: grid; min-width: 0; gap: 5px; font-size: .86rem; font-weight: 610; align-content: start }
 .wide { grid-column: 1 / -1 }
-input, textarea, select {
+:is(.sheet, .cabinet) :is(input, textarea, select) {
   min-width: 0; min-height: 44px; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--control-radius);
-  color: inherit; background: color-mix(in srgb, currentColor 5%, var(--surface)); accent-color: var(--accent);
+  color: inherit; background: color-mix(in srgb, currentColor 5%, var(--surface)); accent-color: var(--accent); font-size: 1rem;
 }
 input[type=date] { appearance: none; display: block; text-align: start }
 input[type=color] { padding: 5px 8px; cursor: pointer }
@@ -259,76 +174,198 @@ textarea { resize: vertical }
 .logo-edit img { width: 54px; aspect-ratio: 1; object-fit: cover; border-radius: 8px }
 .studio-row { margin: 0; padding-block: 9px; min-height: 52px; overflow-wrap: anywhere }
 .studio-row a { padding-block: 5px }
+
+.workspace {
+  display: grid; align-items: start; gap: clamp(24px, 4vw, 56px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, .53fr);
+}
+.service-panel { min-width: 0 }
+.categories, .level-tabs {
+  position: relative; isolation: isolate; display: flex; padding: 4px; gap: 2px;
+  width: 100%; border-radius: 999px; background: color-mix(in srgb, currentColor 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.categories [role=radio], .level-tabs [role=radio] { flex: 1 1 0; min-width: 0; padding-inline: 0 }
+.categories [role=radio] {
+  position: relative; display: flex; justify-content: center; align-items: center; gap: 8px;
+  border-radius: inherit; min-height: 48px; font-size: .93rem; font-weight: 580; letter-spacing: -.025em;
+  cursor: pointer; color: var(--muted); user-select: none;
+}
+.categories [role=radio] svg { width: 20px; height: 20px; stroke-width: 1.8 }
+.categories [role=radio] > :is(svg,span:last-child) { position: relative; z-index: 20 }
+.categories [role=radio][aria-checked=true] { color: var(--ink) }
+.categories [data-glass-highlight], .level-highlight {
+  position: absolute; inset: 0; border-radius: inherit;
+  background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+  box-shadow: inset 0 1px 1px #fff5, inset 0 -1px 1px #fff2, 0 3px 8px #0002;
+}
+.categories[data-glass-moving] [data-glass-highlight] { opacity: 0 }
+.categories[data-glass-traveling] [role=radio][aria-checked=true] { color: var(--muted) }
+.service-body { padding-top: 27px }
+.section-lead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap }
+.service-body h2 { font-size: clamp(1.7rem, 3.1vw, 2.45rem); letter-spacing: -.054em; font-weight: 720 }
+.map-frame { display: grid; place-items: center; margin: 8px 0 20px; min-width: 0 }
+.car-map {
+  --map-active: color-mix(in srgb, #f8fbff 62%, var(--accent));
+  --map-shade: color-mix(in srgb, #2053a7 64%, var(--accent));
+  width: min(100%, 610px); overflow: visible; filter: drop-shadow(0 16px 14px #0007);
+}
+.plan-shell, .plan-static, .plan-lights, .plan-guide, .part-seam { pointer-events: none }
+.plan-skin { fill: url(#metal); stroke: #c1d9f6; stroke-width: 1.35 }
+.plan-static { fill: url(#window); stroke: #8ca3c1; stroke-width: 1 }
+.plan-trim { fill: none; stroke: #c4deff; stroke-opacity: .55; stroke-width: 1.45 }
+.plan-lights { fill: none; stroke-linecap: round; filter: drop-shadow(0 0 5px #94ceff) }
+.plan-guide { stroke: #bddeff; stroke-width: 1.5; stroke-dasharray: 2 3 }
+.svg-zone { cursor: pointer; fill: url(#hood); stroke: #91a6be; stroke-width: 1.15; transition: stroke .15s, filter .15s; touch-action: manipulation }
+.svg-zone.on { fill: url(#selected); stroke: #d7edff; filter: drop-shadow(0 0 6px #4baaff80) }
+.svg-zone:focus-visible { outline: none; stroke: #fff; stroke-width: 3.5; stroke-dasharray: 4 2 }
+.part-seam { fill: none; stroke: #050b18; stroke-opacity: .65; stroke-width: 1.45; stroke-dasharray: none }
+.map-marker, .roof-label { user-select: none }
+.map-marker circle { fill: #0c1525; stroke: #c1d7ec; stroke-width: 1.3; stroke-dasharray: none }
+.map-marker text, .roof-label { fill: #fff; stroke: none; font-size: 17px; font-weight: 650 }
+.svg-zone.on .map-marker circle { fill: var(--map-active); stroke: #203750 }
+.svg-zone.on .map-marker text, .svg-zone.on .roof-label { fill: #0a1422 }
+.zone-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.zone-grid button {
+  display: flex; align-items: center; gap: 9px; min-height: 50px; border-radius: 18px; padding: 8px 12px;
+  text-align: start; font-size: .91rem; font-weight: 540; letter-spacing: -.022em; line-height: 1.14;
+  background: color-mix(in srgb, currentColor 5%, transparent); transition: transform .18s, background .18s;
+}
+.zone-index {
+  width: 24px; height: 24px; display: grid; place-items: center; flex: none;
+  font-size: .8rem; font-weight: 660; border-radius: 50%; border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+}
+.zone-grid button[aria-pressed=true], .menu-list button[aria-pressed=true] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 52%, transparent);
+}
+.zone-grid button[aria-pressed=true] .zone-index { background: var(--accent); color: var(--accent-ink); border-color: transparent }
+.levels { margin-top: 25px; display: flex; align-items: center; justify-content: space-between; gap: 14px }
+.levels h3 { font-size: 1.05rem; font-weight: 580 }
+.level-tabs { max-width: 390px; color: var(--ink) }
+.level-tabs [role=radio][aria-checked=false] { color: color-mix(in srgb, var(--ink) 77%, var(--bg)) }
+.menu-list { display: grid; gap: 10px; margin-top: 20px }
+.menu-list button {
+  display: flex; align-items: center; text-align: start; gap: 14px; justify-content: space-between;
+  min-height: 70px; padding: 18px; border-radius: 22px; background: var(--glass); color: var(--panel-ink);
+  transition: background .18s, transform .18s;
+}
+.menu-list span, .quote dt, .bundle h3, .bundle p { min-width: 0; overflow-wrap: anywhere }
+.menu-list b, .menu-list small { display: block }
+.menu-list small { color: var(--muted); margin-top: 4px; line-height: 1.35 }
+.menu-list strong { flex: none; font-size: .93rem; max-width: 45% }
+.quote, .bundle {
+  min-width: 0; color: var(--panel-ink); background: var(--glass); border: 1px solid var(--line);
+  box-shadow: var(--glass-edge); border-radius: var(--radius);
+}
+.quote { position: sticky; top: 16px; max-height: calc(100dvh - 32px); display: flex; flex-direction: column; padding: 24px }
+.quote-body, .suggestions { overflow: auto }
+.quote-header { margin-bottom: 20px }
+.quote-header h2, .bundle-area h2 { font-size: 1.48rem; letter-spacing: -.04em }
+.quote-note { margin-top: 9px; font-size: .85rem }
+.breakdown { font-size: .95rem }
+.breakdown small { line-height: 1.35 }
+.discount { color: var(--accent) }
+.quote-action { display: grid; gap: 19px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); flex: none }
+.quote-amount { display: grid; gap: 3px; min-width: 0 }
+.quote-amount > span, .test-note { color: var(--muted); font-size: .84rem }
+.quote-amount strong { font-size: clamp(2rem, 3vw, 2.65rem); line-height: 1.1; font-weight: 680; letter-spacing: -.035em; white-space: nowrap }
+.booking-action { background-color: var(--accent); color: var(--accent-ink); letter-spacing: -.015em }
+.suggestions { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line) }
+.suggestions h3 { font-size: 1rem; margin-bottom: 9px; font-weight: 640 }
+.recommend { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 9px; text-align: start; font-size: .87rem; transition: transform .18s }
+.recommend svg { width: 26px; height: 26px; padding: 3px; background: color-mix(in srgb, currentColor 10%, transparent); border-radius: 50%; flex: none }
+.recommend small { margin-left: auto; font-size: .82rem; white-space: nowrap }
+.bundle-area { margin-bottom: 36px }
+.bundle-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-top: 18px }
+.bundle { display: grid; align-content: space-between; gap: 12px; padding: 21px 22px 10px }
+.bundle-choice { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-size: .94rem; font-weight: 610; border-top: 1px solid var(--line) }
+.bundle-choice svg { width: 21px; height: 21px; transition: transform .18s }
+.bundle-choice:enabled:hover svg { transform: translateX(3px) }
+.bundle h3 { font-size: 1.09rem }
+.bundle p { color: var(--muted); font-size: .86rem; margin-top: 6px; text-wrap: balance }
+.sheet { margin: auto; background: radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--ambient-blue) 19%, transparent), transparent 55%), var(--surface) }
+/* Keep lenses in the page behind the modal out of the active glass layer. */
+body:has(.sheet[open]) :is(.header-actions, .section-lead, .quote-action) { content-visibility: hidden; contain-intrinsic-height: 48px }
+body:has(.sheet[open]) .quote-action { visibility: hidden }
+.sheet .form-grid label:has(input[name=date]) { grid-column: 1 / -1 }
+.form-flow label.check-label { font-weight: 470; font-size: .84rem }
+.legal summary { color: var(--muted); font-size: .85rem }
+.sheet .photo-strip li { width: min(72px, calc(20% - 6px)); height: auto; aspect-ratio: 1 }
 @media (hover: hover) {
-  :where(.owner-link, .outline, .class-option, .zone-grid button, .service-nav button, .segmented button, .menu-list button, .icon-btn):hover:not(:disabled) {
-    background: color-mix(in srgb, currentColor 11%, transparent);
-  }
-  .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 87%, var(--accent-ink)) }
-  .recommend:hover:not(:disabled), .text-button:hover:not(:disabled) { text-decoration: underline }
-  .svg-zone:hover { fill: #506782; stroke: #e3efff }
-  .svg-zone.on:hover { fill: color-mix(in srgb, var(--map-active) 82%, #fff) }
+  :is(.outline, .zone-grid button, .service-nav button, .menu-list button, .icon-btn):hover:enabled { background: color-mix(in srgb, currentColor 12%, transparent) }
+  .recommend:hover, .text-button:hover:enabled { text-decoration: underline }
+  .svg-zone:hover { stroke: white; stroke-width: 2 }
 }
-@media (max-width: 1050px) {
-  .bundle { align-items: start; flex-direction: column }
-  .class-option { padding-inline: 10px }
-  .workspace { grid-template-columns: minmax(0,1fr) minmax(260px,.5fr) }
-}
-@media (min-width: 821px) {
-  .quote { backdrop-filter: blur(18px) }
+@media (max-width: 1080px) {
+  .zone-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .quote { padding: 19px }
+  .levels { display: grid; grid-template-columns: minmax(0, 1fr) }
+  .level-tabs { max-width: none }
 }
 @media (max-width: 820px) {
-  body { background-position: center -30px }
-  #main { padding-bottom: calc(86px + env(safe-area-inset-bottom)) }
-  .class-grid { grid-template-columns: repeat(3,minmax(0,1fr)) }
-  .class-option { min-height: 64px }
-  .workspace { grid-template-columns: minmax(0,1fr); gap: 12px }
+  body { background: radial-gradient(ellipse 85% 205px at 50% 332px, color-mix(in srgb, var(--ambient-blue) 75%, transparent), transparent),
+    radial-gradient(ellipse 105% 370px at 64% 370px, color-mix(in srgb, var(--ambient-blue) 32%, transparent), transparent) }
+  html { scroll-padding-bottom: calc(98px + env(safe-area-inset-bottom)) }
+  #root { padding-bottom: calc(90px + env(safe-area-inset-bottom)) }
+  .workspace, .bundle-grid { grid-template-columns: minmax(0,1fr) }
   .quote { position: static; max-height: none }
-  .quote-body { overflow: visible }
+  .quote-body, .suggestions { overflow: visible }
   .quote-action {
-    position: fixed; z-index: 5; inset: auto max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-    max-width: 530px; margin-inline: auto;
-    grid-template-columns: minmax(0, 1fr) auto; gap: 10px;
-    align-items: center; padding: 8px 9px 8px 15px;
-    border: 1px solid var(--line); border-radius: 20px;
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    box-shadow: var(--glass-edge), 0 8px 26px #0005;
-    backdrop-filter: blur(20px);
+    position: fixed; z-index: 30; bottom: max(10px, env(safe-area-inset-bottom)); inset-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+    max-width: 520px; margin: auto; padding: 9px 10px 9px 21px; gap: 6px;
+    grid-template-columns: minmax(0, 1fr) auto; align-items: center; border: 1px solid var(--line); border-radius: 36px;
+    background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 13%, transparent), transparent 65%), var(--surface);
+    box-shadow: inset 0 1px 1px #fff3, 0 12px 40px #0008;
   }
-  .quote-action .primary { min-height: 47px }
-  .quote-action:not(:has(.primary)) .quote-amount { flex-direction: row; align-items: baseline; gap: 10px }
-  .quote-amount { flex-direction: column; align-items: flex-start; gap: 0 }
-  .quote-amount span { font-size: .69rem }
-  .quote-amount strong { font-size: 1.52rem }
-  body:has(.footer) #main { padding-bottom: 0 }
-  .footer { margin-bottom: calc(75px + env(safe-area-inset-bottom)) }
-  html { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)) }
+  .quote-amount { gap: 0; container-type: inline-size }
+  .quote-amount > span { font-size: clamp(.62rem, 10cqw, .75rem) }
+  .quote-amount strong { font-size: clamp(.96rem, 16cqw, 1.64rem) }
+  .bundle { padding: 19px 19px 8px }
 }
-@media (max-width: 560px) {
-  .header-inner { min-height: 62px }
-  .owner-link { padding-inline: 10px }
-  .class-selector legend { margin-bottom: 9px; font-size: 1.08rem }
-  .class-grid { gap: 6px }
-  .class-option { min-height: 65px; padding: 6px; justify-items: center; align-content: center; text-align: center; gap: 1px }
-  .class-option svg { width: 26px; height: 24px }
-  .class-option span { font-size: .75rem }
-  .workspace { margin-top: 12px }
-  .service-nav { margin: 7px; gap: 2px; border-radius: 14px }
-  .service-nav button { gap: 3px; padding: 4px 2px; font-size: clamp(.64rem, 2.85vw, .78rem); flex-direction: column; text-align: center }
-  .service-nav svg { width: 17px; height: 17px }
-  .section-lead { flex-wrap: wrap; gap: 8px }
-  .map-frame { margin-top: 10px; padding-block: 7px }
-  .zone-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
-  .bundle-grid { grid-template-columns: 1fr }
-  .bundle { align-items: center; flex-direction: row; flex-wrap: wrap }
-  .calculator { padding-bottom: 28px }
-  .sheet { margin-block: auto 6px; padding: 16px; max-height: calc(100dvh - 14px) }
-  .sheet .form-grid { gap: 9px }
+@media (max-width: 600px) {
+  .top.nav { padding-block: max(12px, env(safe-area-inset-top)) 10px }
+  .header-inner { min-height: 50px; gap: 6px }
+  .header-actions { gap: 8px }
+  .identity { gap: 7px }
+  .brand-name { font-size: 1.28rem }
+  .brand-mark, .identity img { width: 30px; height: 30px }
+  .vehicle-select { width: 190px }
+  .car-option { gap: 6px; font-size: .88rem }
+  .car-option svg { width: 21px }
+  .categories [role=radio] { flex-direction: column; gap: 3px; font-size: clamp(.65rem, 2.95vw, .81rem); min-height: 56px }
+  .categories [role=radio] svg { width: 22px; height: 22px }
+  .service-body { padding-top: 20px }
+  .section-lead h2 { font-size: clamp(1.26rem, 6.8vw, 2rem) }
+  .map-frame { margin: 9px -10px 18px }
+  .zone-grid button { font-size: clamp(.8rem, 3.4vw, .95rem); padding-inline: 10px; gap: 7px }
+  .levels { gap: 12px; margin-top: 21px }
+  .levels h3 { font-size: 1rem }
+  .calculator { padding-bottom: 24px }
+  .booking-action { padding-inline: 18px }
+  .sheet { margin-block: auto max(6px, env(safe-area-inset-bottom)); padding: 17px; max-height: calc(100dvh - 16px - env(safe-area-inset-bottom) - env(safe-area-inset-top)) }
+  .sheet .form-grid, .sheet .form-flow { gap: 10px }
+  .sheet .form-grid label:has(input[name=phone]), .sheet .form-grid label:has(input[name=name]) { grid-column: 1 / -1 }
   .cabinet .form-grid { grid-template-columns: 1fr }
+  .cabinet-nav button { padding: 6px 1px; font-size: .76rem }
+}
+@media (max-width: 389px) {
+  .wrap { width: calc(100% - 24px) }
+  .car-option svg { display: none }
+  .vehicle-select { width: 160px }
+  .brand-name { font-size: 1.1rem }
+  .brand-mark, .identity img { width: 25px; height: 25px }
+  .identity { gap: 4px }
+  .quote-action { inset-inline: 6px; padding-inline: 15px 7px }
+  .booking-action, .section-lead button { font-size: .85rem; padding-inline: 13px }
+}
+@media (max-width: 340px) {
+  .nav .identity:has(.brand-mark) .brand-mark { display: none }
+  .section-lead h2 { font-size: 1.26rem }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: .001ms !important; scroll-behavior: auto !important }
+  .svg-zone, .zone-grid button, .menu-list button, .recommend { transition: none }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .quote, .quote-action, .sheet::backdrop { backdrop-filter: none }
-  .service-panel, .quote, .quote-action, .bundle, .admin-box { background: var(--surface) }
+  .quote, .quote-action, .bundle, .admin-box { background: var(--surface) }
 }

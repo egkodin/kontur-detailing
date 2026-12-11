@@ -7,6 +7,7 @@ import type { Quote } from "../shared/pricing.ts";
 import { api, ApiError, errorText, photoData } from "./api.ts";
 import type { PublicStudio } from "./api.ts";
 import { Icon } from "./icons.tsx";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 
 export type Customer = { name: string; phone: string; make: string; model: string; date: string; comment: string };
 const dateFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" });
@@ -104,19 +105,19 @@ export function Booking({ studio, selection, quote, onStudio, onClose }: {
     if (!busy) onClose();
   }}>
     <div className="dialog-head"><h2 id="booking-title">{sent ? "Заявка принята" : "Заявка"}</h2>
-      <button type="button" className="icon-btn" aria-label="Закрыть" onClick={onClose} disabled={busy}><Icon name="close"/></button>
+      <GlassButton size="lg" className="w-12 !px-0" aria-label="Закрыть" onClick={onClose} disabled={busy}><Icon name="close"/></GlassButton>
     </div>
     {sent ? <div className="success" role="status">
       <Icon name="check"/><p>Номер заявки <b>{sent.id.slice(0, 8).toUpperCase()}</b>.</p>
       <p>Предварительно {rub(sent.quote.total)}. {studio.previewOnly ? "Контакты и фото не сохранены." : "Мастер свяжется с вами для подтверждения записи."}</p>
-      <button className="primary" type="button" onClick={onClose}>Вернуться к расчёту</button>
+      <GlassButton size="lg" material="tinted" className="booking-action" onClick={onClose}>Вернуться к расчёту</GlassButton>
     </div> : <form onSubmit={send} className="form-flow">
       <div className="booking-total"><span>Предварительно</span><strong aria-live="polite">{rub(quote.total)}</strong></div>
-      {studio.demo && <p className="notice">Тестовая заявка. Используйте вымышленные данные и фото.</p>}
+      {studio.demo && <p className="test-note">Демо. Используйте тестовые данные и фото.</p>}
       <fieldset className="form-grid" disabled={busy}>
         {fields.map(({ key, label, ...attributes }) => <label key={key}>{label}<input required name={key} {...attributes} aria-invalid={Boolean(fieldErrors["customer." + key])}/>
           {fieldErrors["customer." + key] && <small className="error">{fieldErrors["customer." + key]}</small>}</label>)}
-        <label className="wide">Комментарий<textarea name="comment" rows={3} maxLength={1000}/></label>
+        <label className="wide">Комментарий<textarea name="comment" rows={2} maxLength={1000}/></label>
         <div className="wide">
           <label className="upload"><Icon name="photo"/><span>Добавить фото <small>{photos.length} из {maxPhotos} · JPEG, PNG, WebP до 5 МБ</small></span>
             <input aria-label="Добавить фотографии" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={reading || photos.length >= maxPhotos}
@@ -139,7 +140,9 @@ export function Booking({ studio, selection, quote, onStudio, onClose }: {
       <details className="legal"><summary>Условия обработки данных</summary><p>{studio.branding.policy}</p>{!studio.previewOnly && <p>{studio.branding.operator} · срок хранения {studio.branding.retentionDays} дн.</p>}</details>
       {!studio.previewOnly && <p className="muted">Мастер уточнит стоимость и подтвердит запись по телефону.</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      <button type="submit" className="primary" disabled={busy || reading || !quote.lines.length || !studio.bookingEnabled}>{busy ? "Отправляем заявку…" : "Отправить заявку"}</button>
+      <GlassButton size="lg" material="tinted" type="submit" className="booking-action" disabled={busy || reading || !quote.lines.length || !studio.bookingEnabled}>
+        {busy ? "Отправляем…" : "Отправить заявку"}
+      </GlassButton>
     </form>}
   </dialog>;
 }

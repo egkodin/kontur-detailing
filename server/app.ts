@@ -19,6 +19,15 @@ import { emailSchema, passwordSchema } from "./accounts.ts";
 type Account = { id: string; studio_id: string | null; email: string; role: "owner" | "admin"; password?: string };
 type Job = { id: string; studio_id: string };
 
+// Inline styles from UI SDK, GlassLayer, GlassPopup and GlassCounter, in order.
+// Recalculate from each style element's textContent when upgrading the kit.
+const componentStyles = [
+  "'sha256-aidO42mQLMrroOBpcjAiuuvS3fhAEWzqhB4ULldOSWg='",
+  "'sha256-WP7qEDPMIxTkvrE6rPwrTgl5mDVytHOdUGrtSUVS6iA='",
+  "'sha256-cDWTi1re6HxDdloRtWHcIUAz4V1/FC1sFDhxXIaWrSk='",
+  "'sha256-euAKswbOUeh99ZOTZfIYqZs9zY4twWC1GVKFnp69HQQ='",
+].join(" ");
+
 const appPath = z.object({ id: uuid });
 const bookingSchema = z.strictObject({
   status: z.enum(statuses),
@@ -95,7 +104,7 @@ export async function createApp(config: Config, db: Database, files: Storage) {
     reply.header("X-Frame-Options", "DENY");
     reply.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     if (production) reply.header("Strict-Transport-Security", "max-age=31536000");
-    reply.header("Content-Security-Policy", "default-src \x27self\x27; img-src \x27self\x27 blob:; style-src \x27self\x27; object-src \x27none\x27; base-uri \x27none\x27; frame-ancestors \x27none\x27; form-action \x27self\x27");
+    reply.header("Content-Security-Policy", `default-src 'self'; img-src 'self' blob: data:; style-src 'self' ${componentStyles}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`);
     if (request.url.startsWith("/api/")) reply.header("Cache-Control", "no-store");
     if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {
       const allow = [config.APP_ORIGIN, ...(config.DEV_ORIGIN ? [config.DEV_ORIGIN] : [])];
