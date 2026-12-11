@@ -76,13 +76,16 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
 
   useEffect(() => {
     const root = document.documentElement;
+    const lightSurface = darkInk(brand.surface);
     root.style.setProperty("--accent", brand.accent);
     root.style.setProperty("--accent-ink", darkInk(brand.accent) ? "#101110" : "#ffffff");
     root.style.setProperty("--bg", brand.background);
-    root.style.setProperty("--ink", darkInk(brand.background) ? "#181818" : "#f4f1eb");
+    root.style.setProperty("--ink", darkInk(brand.background) ? "#181818" : "#f2f5fb");
     root.style.setProperty("--surface", brand.surface);
-    root.style.setProperty("--panel-ink", darkInk(brand.surface) ? "#1b1b1b" : "#f4f1eb");
-    root.style.colorScheme = darkInk(brand.surface) ? "light" : "dark";
+    root.style.setProperty("--panel-ink", lightSurface ? "#101110" : "#f2f5fb");
+    if (lightSurface) root.style.setProperty("--glass-base", brand.surface);
+    else root.style.removeProperty("--glass-base");
+    root.style.colorScheme = lightSurface ? "light" : "dark";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", brand.background);
     document.title = `Калькулятор детейлинга | ${brand.name}`;
   }, [brand]);
@@ -124,7 +127,7 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
         {failure && <div className="notice" role="status">{failure} <button type="button" className="text-button" onClick={() => setRefresh(refresh + 1)}>Повторить загрузку</button></div>}
         {!online && <p className="notice" role="status">Вы офлайн. Для отправки заявки понадобится интернет.</p>}
         <fieldset className="class-selector">
-          <legend>Класс автомобиля {(publicDemo || studio?.demo) && <small>Демо-тарифы</small>}
+          <legend>Класс автомобиля
             {!publicDemo && !studio && !failure && <small role="status">Загружаем тарифы</small>}</legend>
           <div className="class-grid">{classes.map((id) => <button key={id} type="button" className="class-option" aria-pressed={current.carClass === id}
             onClick={() => setSelection({ ...current, carClass: id })}>
@@ -139,8 +142,7 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
               const interior = active === "interior";
               const work = current[active];
               return <div className="service-body" key={active}>
-                <div className="section-lead"><div><h3>{interior ? "Химчистка салона" : "Полировка кузова"}</h3>
-                  <p>Выберите зоны на схеме или в списке.</p></div>
+                <div className="section-lead"><h2>{interior ? "Салон" : "Кузов"}</h2>
                   <button className="outline" type="button" aria-pressed={work.mode === "full"} onClick={() => setSelection({
                     ...current, [active]: { ...work, mode: work.mode === "full" ? "none" : "full", zones: [] },
                   })}>{interior ? "Весь салон" : "Весь кузов"}</button>
@@ -162,7 +164,6 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
               </div>;
             })()}
             {active === "ceramic" && <div className="service-body">
-              <div className="section-lead"><div><h3>Керамическое покрытие</h3><p>Выберите покрытие для кузова.</p></div></div>
               <div className="menu-list">{catalog.ceramics.filter((item) => item.enabled).map((item) => <button key={item.id} type="button"
                 aria-pressed={current.ceramic === item.id} onClick={() => setSelection({ ...current, ceramic: current.ceramic === item.id ? null : item.id })}>
                 <span><b>{item.name}</b><small>{[item.description, item.includesPolish && "Базовая полировка",
@@ -170,7 +171,7 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
                 <strong>{rub(Math.round(item.price * catalog.classFactors[current.carClass] / 100))}</strong>
               </button>)}</div>
             </div>}
-            {active === "extras" && <div className="service-body"><div className="section-lead"><div><h3>Дополнительные услуги</h3><p>Добавьте услуги к расчёту.</p></div></div>
+            {active === "extras" && <div className="service-body">
               <div className="menu-list">{catalog.extras.filter((item) => item.enabled).map((item) => {
                 const included = quote.lines.some((line) => line.id === `extra:${item.id}` && line.detail === "Включено в керамику");
                 const alternative = !!item.group && catalog.extras.some((extra) => extra.id !== item.id && extra.group === item.group &&
@@ -185,21 +186,20 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
             </div>}
             {!active && <p className="service-body">Студия пока не опубликовала услуги.</p>}
           </div>
-          <aside className="quote" aria-label="Ваш расчёт">
+          <aside className="quote" aria-labelledby="quote-heading">
             <div className="quote-body">
-              <div className="quote-header"><h2>Ваш расчёт</h2><button className="text-button" type="button" onClick={() => setSelection({
+              <div className="quote-header"><h2 id="quote-heading">Расчёт</h2><button className="text-button" type="button" onClick={() => setSelection({
                 ...emptySelection, carClass: current.carClass,
               })} disabled={!quote.lines.length}>Сбросить</button></div>
-              <p className="quote-car"><Icon name={current.carClass}/> {classLabels[current.carClass]}</p>
-              {quote.lines.length ? <Breakdown quote={quote}/> : <p className="muted">Отметьте нужные услуги в калькуляторе.</p>}
+              {quote.lines.length ? <Breakdown quote={quote}/> : <p className="muted">Выберите услуги.</p>}
+              {(publicDemo || (studio && !studio.bookingEnabled)) && <p className="muted quote-note">{publicDemo ? "Демо без отправки заявок." : "Приём заявок закрыт."}</p>}
             </div>
             <div className="quote-action">
               <div className="quote-amount"><span>Предварительно</span><strong aria-live="polite">{rub(quote.total)}</strong></div>
               {!publicDemo && <button type="button" className="primary" disabled={!canBook} onClick={() => setBooking(true)}>Оставить заявку</button>}
-              <p>{publicDemo ? "Демо без отправки заявок." : studio?.previewOnly ? "Тестовая отправка без записи в студию." : studio && !studio.bookingEnabled ? "Приём заявок пока закрыт." : "Запись подтвердит мастер."}</p>
             </div>
             {recommendations.length > 0 && <div className="suggestions">
-              <h3>К выбранным услугам</h3>{recommendations.map((item) => <button className="recommend" key={item.id} type="button"
+              <h3>Рекомендуем</h3>{recommendations.map((item) => <button className="recommend" key={item.id} type="button"
                 onClick={() => setSelection({ ...current, extras: [...current.extras, item.id] })}>
                 <Icon name="extra"/><span>{item.name}</span><small>{rub(Math.round(item.price * catalog.classFactors[current.carClass] / 100))}</small>
               </button>)}</div>}
@@ -207,7 +207,7 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
         </div>
       </div></section>
         {offers.length > 0 && <section className="bundle-area"><div className="wrap">
-          <h2>Комплексы услуг</h2>
+          <h2>Комплексы</h2>
           <div className="bundle-grid">{offers.map(({ item }) => {
             const next = applyBundle(current, item);
             const estimate = calculate(catalog, next);
@@ -221,12 +221,12 @@ export function Calculator({ slug, publicDemo = false }: { slug: string; publicD
           })}</div>
         </div></section>}
     </main>
-    <footer className="wrap footer">
-      <span>{brand.name}{locationText && ` · ${locationText}`}</span>
+    {!publicDemo && <footer className="wrap footer">
+      {!studio?.previewOnly && <span>{brand.name}{locationText && ` · ${locationText}`}</span>}
       <div>{brand.phone && <a href={`tel:${brand.phone.replace(/[^+\d]/g, "")}`}>{brand.phone}</a>}
         {brand.email && <a href={`mailto:${brand.email}`}>{brand.email}</a>}
-        {!publicDemo && brand.policy && <details><summary>Обработка данных</summary><p>{brand.policy}</p></details>}</div>
-    </footer>
+        {brand.policy && <details><summary>Обработка данных</summary><p>{brand.policy}</p></details>}</div>
+    </footer>}
     {booking && studio && <Booking studio={studio} selection={current} quote={quote} onClose={() => setBooking(false)}
       onStudio={(value) => { setStudio(value); setSelection((selected) => availableSelection(value.catalog, selected)); }}/>}
   </>;

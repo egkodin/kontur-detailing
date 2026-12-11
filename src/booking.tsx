@@ -103,20 +103,20 @@ export function Booking({ studio, selection, quote, onStudio, onClose }: {
     event.preventDefault();
     if (!busy) onClose();
   }}>
-    <div className="dialog-head"><h2 id="booking-title">{sent ? "Заявка принята" : "Заявка на детейлинг"}</h2>
+    <div className="dialog-head"><h2 id="booking-title">{sent ? "Заявка принята" : "Заявка"}</h2>
       <button type="button" className="icon-btn" aria-label="Закрыть" onClick={onClose} disabled={busy}><Icon name="close"/></button>
     </div>
     {sent ? <div className="success" role="status">
       <Icon name="check"/><p>Номер заявки <b>{sent.id.slice(0, 8).toUpperCase()}</b>.</p>
-      <p>Предварительно {rub(sent.quote.total)}. {studio.previewOnly ? "Тест завершён. Контакты и фото не сохранены." : "Мастер свяжется с вами для подтверждения записи."}</p>
+      <p>Предварительно {rub(sent.quote.total)}. {studio.previewOnly ? "Контакты и фото не сохранены." : "Мастер свяжется с вами для подтверждения записи."}</p>
       <button className="primary" type="button" onClick={onClose}>Вернуться к расчёту</button>
     </div> : <form onSubmit={send} className="form-flow">
-      <div className="booking-total"><span>Предварительная стоимость</span><strong aria-live="polite">{rub(quote.total)}</strong></div>
-      {studio.demo && <p className="notice">Демонстрационная студия. Используйте вымышленные контакты и тестовые фотографии.</p>}
+      <div className="booking-total"><span>Предварительно</span><strong aria-live="polite">{rub(quote.total)}</strong></div>
+      {studio.demo && <p className="notice">Тестовая заявка. Используйте вымышленные данные и фото.</p>}
       <fieldset className="form-grid" disabled={busy}>
         {fields.map(({ key, label, ...attributes }) => <label key={key}>{label}<input required name={key} {...attributes} aria-invalid={Boolean(fieldErrors["customer." + key])}/>
           {fieldErrors["customer." + key] && <small className="error">{fieldErrors["customer." + key]}</small>}</label>)}
-        <label className="wide">Комментарий <span className="muted">(по желанию)</span><textarea name="comment" rows={3} maxLength={1000}/></label>
+        <label className="wide">Комментарий<textarea name="comment" rows={3} maxLength={1000}/></label>
         <div className="wide">
           <label className="upload"><Icon name="photo"/><span>Добавить фото <small>{photos.length} из {maxPhotos} · JPEG, PNG, WebP до 5 МБ</small></span>
             <input aria-label="Добавить фотографии" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={reading || photos.length >= maxPhotos}

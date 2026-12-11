@@ -1,4 +1,4 @@
-const cacheName = "detailing-public-v4";
+const cacheName = "detailing-public-v5";
 const siteFiles = ["/offline.html", "/offline.css", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 const studioPath = /^(?:\/|\/studio\/[a-z\d-]+\/?)$/;
 

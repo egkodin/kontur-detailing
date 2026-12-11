@@ -123,7 +123,7 @@ export const demoCatalog = catalogSchema.parse({
 });
 
 export const demoBranding = brandingSchema.parse({
-  ...defaultPalette, name: "Контур", city: "Москва", phone: "", email: "",
+  background: "#080a0f", surface: "#141b27", accent: "#a9d1ff", name: "Контур", city: "Москва", phone: "", email: "",
   operator: "Демонстрационная студия «Контур»",
   policy: "В демостудии используйте вымышленные контакты. Заявки и фотографии сохраняются в тестовом хранилище и автоматически удаляются по истечении срока хранения.",
   consent: "Я соглашаюсь на обработку указанных мной данных и фотографий для рассмотрения демонстрационной заявки. Использую вымышленные контактные данные.",
